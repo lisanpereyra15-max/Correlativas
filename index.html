@@ -1,0 +1,1155 @@
+<title>Mapa de Correlativas UTN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: tablero horizontal, pantalla inicial con las carreras; luego tablero con una columna por nivel, cada materia un cuadro chico; detalle a la derecha (o abajo en celular) */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E7EBF1; --fg:#17202C; --muted:#5B6677; --line:#D3D9E3;
+  --accent:#1F4E8C; --accent-soft:#E0E9F7;
+  --ok:#1C7A4C; --ok-soft:#DDF1E6; --reg:#A86A0F; --reg-soft:#FBEED7; --bad:#B23A3A; --bad-soft:#F8E1E1;
+  --lock:#8892A2; --on:#FFFFFF;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tile:86px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151D; --surface:#18202B; --surface-2:#222C3A; --fg:#E6EBF2; --muted:#9AA6B8; --line:#2F3B4D;
+  --accent:#7FA9EC; --accent-soft:#1D2D47;
+  --ok:#4FBF86; --ok-soft:#143326; --reg:#E0A443; --reg-soft:#3A2C12; --bad:#EE8080; --bad-soft:#3D1D1F; --lock:#6E7A8C; --on:#0E131A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151D; --surface:#18202B; --surface-2:#222C3A; --fg:#E6EBF2; --muted:#9AA6B8; --line:#2F3B4D;
+  --accent:#7FA9EC; --accent-soft:#1D2D47;
+  --ok:#4FBF86; --ok-soft:#143326; --reg:#E0A443; --reg-soft:#3A2C12; --bad:#EE8080; --bad-soft:#3D1D1F; --lock:#6E7A8C; --on:#0E131A;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.hdr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:5px 11px;border-radius:8px;font-size:12.5px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.danger{color:var(--bad)} .btn.danger:hover{border-color:var(--bad)}
+
+/* Barra de resumen */
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.st{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--muted)}
+.st b{font-family:var(--f-display);font-size:19px;font-weight:800;color:var(--fg)}
+.st b.ok{color:var(--ok)} .st b.reg{color:var(--reg)} .st b.av{color:var(--accent)}
+.prog{flex:1 1 160px;min-width:120px;height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+
+/* Panel próximo año */
+.next{background:var(--accent-soft);border-radius:10px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.next h2{font-size:14px;font-weight:700;margin-right:4px}
+.next .grp{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.next .lab{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-left:6px}
+.next p{margin:0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px 2px 3px;font-size:12px;font-weight:500}
+.pill:hover{border-color:var(--accent)}
+.pill .n{font-family:var(--f-mono);font-size:10.5px;background:var(--accent);color:var(--on);border-radius:99px;padding:0 6px;font-weight:600}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-left:auto}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1.5px solid transparent}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
+
+/* Tablero */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.board-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.board{display:flex;gap:0;width:max-content;min-width:100%}
+.col{padding:10px 8px 12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.col-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.col-h h2{font-size:14px;font-weight:800}
+.col-h h2 .r{font-family:var(--f-mono);color:var(--accent);margin-right:5px}
+.col-h .c{font-size:11px;color:var(--muted)}
+.col-acts{display:flex;gap:4px}
+.mini{border:1px solid var(--line);background:transparent;border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:600;color:var(--muted)}
+.mini:hover{color:var(--fg);border-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(2,var(--tile));gap:6px}
+.sep{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+
+.tile{width:var(--tile);height:var(--tile);border-radius:8px;border:1.5px solid var(--line);background:var(--surface);display:flex;flex-direction:column;position:relative;transition:transform .12s,box-shadow .12s}
+.tile .body{flex:1;min-height:0;border:0;background:transparent;text-align:left;padding:5px 6px 2px;display:flex;flex-direction:column;gap:1px;border-radius:7px 7px 0 0}
+.tile .id{font-family:var(--f-mono);font-size:10.5px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tile .nm{font-size:11px;font-weight:600;line-height:1.18;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .btns{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 4px 4px}
+.tile .btns button{border:1px solid var(--line);background:var(--surface-2);border-radius:5px;font-size:10.5px;font-weight:700;padding:2px 0;color:var(--muted);font-family:var(--f-mono)}
+.tile .btns button:hover{color:var(--fg);border-color:var(--fg)}
+.tile .btns button.on.r{background:var(--reg);border-color:var(--reg);color:var(--on)}
+.tile .btns button.on.a{background:var(--ok);border-color:var(--ok);color:var(--on)}
+
+.t-av{border-color:var(--accent);background:var(--accent-soft)}
+.t-av .id{color:var(--accent)}
+.t-reg{border-color:var(--reg);background:var(--reg-soft)}
+.t-aprob{border-color:var(--ok);background:var(--ok-soft)}
+.t-lock{border-style:dashed;background:var(--bg)}
+.t-lock .nm{color:var(--muted);font-weight:500}
+.t-tbd{border-style:dotted}
+.tile .flag{width:7px;height:7px;border-radius:50%}
+.t-av .flag{background:var(--accent)} .t-reg .flag{background:var(--reg)} .t-aprob .flag{background:var(--ok)} .t-lock .flag{background:var(--lock)}
+.tile.rendir::after{content:"F";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--on);font:700 10px/16px var(--f-mono);text-align:center}
+
+/* resaltado al seleccionar */
+.board.focus .tile{opacity:.35}
+.board.focus .tile.sel,.board.focus .tile.need-y,.board.focus .tile.need-n,.board.focus .tile.opens{opacity:1}
+.tile.sel{box-shadow:0 0 0 3px var(--fg);transform:scale(1.04);z-index:2}
+.tile.need-y{box-shadow:0 0 0 3px var(--ok)}
+.tile.need-n{box-shadow:0 0 0 3px var(--bad)}
+.tile.opens{box-shadow:0 0 0 3px var(--accent)}
+.tile.dim{opacity:.18}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile.sel{transform:none}}
+
+/* Detalle */
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;position:sticky;top:calc(10px + env(safe-area-inset-top,0px));max-height:calc(100vh - 20px);overflow:auto}
+.detail h3{font-size:16px;font-weight:700;line-height:1.25}
+.detail .meta{font-size:12px;color:var(--muted)}
+.detail .close{display:none;margin-left:auto;border:0;background:var(--surface-2);border-radius:6px;padding:2px 9px;font-weight:700}
+.dh{display:flex;gap:8px;align-items:flex-start}
+.badge{flex:none;font-size:10.5px;font-weight:600;border-radius:99px;padding:2px 8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.b-aprob{background:var(--ok);color:var(--on)} .b-reg{background:var(--reg);color:var(--on)} .b-av{background:var(--accent);color:var(--on)}
+.b-lock,.b-tbd{background:var(--surface-2);color:var(--muted)}
+.state{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:8px;padding:3px;gap:3px}
+.state button{border:0;background:transparent;border-radius:6px;padding:5px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+.state button[aria-pressed="true"].o0{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.state button[aria-pressed="true"].o1{background:var(--reg);color:var(--on)}
+.state button[aria-pressed="true"].o2{background:var(--ok);color:var(--on)}
+.rl{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.req{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 7px;border:0;text-align:left}
+.chip.y{background:var(--ok-soft);color:var(--ok)}
+.chip.n{background:var(--bad-soft);color:var(--bad)}
+.chip.o{background:var(--accent-soft);color:var(--accent)}
+.chip:hover{text-decoration:underline}
+.hint{font-size:12px;border-radius:6px;padding:6px 8px;background:var(--surface-2)}
+.hint.good{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.hint.warn{background:var(--bad-soft);color:var(--bad)}
+.empty-d{color:var(--muted);font-size:13px}
+.empty-d b{color:var(--fg)}
+
+.notes{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-width:110ch}
+.notes b{color:var(--fg)}
+
+.confirm{position:fixed;inset:auto 0 0 0;z-index:40;display:flex;justify-content:center;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.confirm .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+
+@media (max-width:1080px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .detail{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:55vh;border-radius:14px 14px 0 0;z-index:30;box-shadow:0 -8px 30px rgba(0,0,0,.2);
+    padding:12px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .detail.idle{display:none}
+  .detail .close{display:block}
+}
+@media (max-width:520px){:root{--tile:82px}.legend{margin-left:0}}
+
+/* Pantalla de inicio */
+.home{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin:0 auto;width:100%}
+.home-h h1{font-size:clamp(26px,4vw,36px)}
+.home-h p{margin:6px 0 0;color:var(--muted);max-width:62ch;font-size:15px}
+.carreras{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.cc:hover{border-color:var(--accent);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.cc{transition:none}.cc:hover{transform:none}}
+.cc .code{font-family:var(--f-mono);font-weight:600;font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 7px;align-self:flex-start}
+.cc .cn{font-family:var(--f-display);font-weight:700;font-size:18px;line-height:1.2}
+.cc .cm{font-size:12.5px;color:var(--muted)}
+.cc .cp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.cc .cp .prog{flex:1;height:5px}
+.cc .go{font-size:13px;font-weight:600;color:var(--accent);margin-top:2px}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.back:hover{border-color:var(--accent)}
+.tile .btns.one{grid-template-columns:1fr}
+[hidden]{display:none!important}
+.tile .nm{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+</style>
+
+<div class="wrap" id="homeView">
+  <section class="home">
+    <div class="home-h">
+      <div class="eyebrow">UTN · Plan 2023</div>
+      <h1>Elegí tu carrera</h1>
+      <p>Después vas a poder marcar cada materia como regular o aprobada y ver cuáles se te habilitan para cursar el año que viene. Lo que marques en cada carrera se guarda por separado.</p>
+    </div>
+    <div class="carreras" id="carreras"></div>
+  </section>
+</div>
+
+<div class="wrap" id="boardView" hidden>
+  <header>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="back" id="backBtn">← Carreras</button>
+      <div>
+        <div class="eyebrow" id="bEyebrow">Plan 2023</div>
+        <h1 id="bTitle"></h1>
+      </div>
+    </div>
+    <div class="hdr-tools">
+      <div class="seg" role="group" aria-label="Facultad regional" id="sedeSeg"></div>
+      <button class="btn danger" type="button" id="resetBtn">Reiniciar</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats" aria-label="Resumen"></section>
+  <section class="next" id="next" aria-live="polite"></section>
+
+  <div class="toolbar">
+    <label class="chk"><input type="checkbox" id="showElec" checked> Mostrar electivas</label>
+    <label class="chk"><input type="checkbox" id="onlyAv"> Atenuar lo que no puedo cursar</label>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--accent-soft);border-color:var(--accent)"></i>Puedo cursar</span>
+      <span><i class="sw" style="background:var(--reg-soft);border-color:var(--reg)"></i>Regular</span>
+      <span><i class="sw" style="background:var(--ok-soft);border-color:var(--ok)"></i>Aprobada</span>
+      <span><i class="sw" style="background:var(--bg);border:1.5px dashed var(--lock)"></i>Bloqueada</span>
+      <span><b class="mono" style="color:var(--accent)">F</b> = puedo rendir final</span>
+      <span><b class="mono">R</b>/<b class="mono">A</b> = marcar regular / aprobada</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+    <aside class="detail idle" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="notes" id="notes"></section>
+</div>
+<div id="confirmHost"></div>
+
+<script>
+(function(){
+document.documentElement.lang = "es";
+/* ---------- Datos de las carreras (Plan 2023) ----------
+   Fila: [nº, nombre, nivel, modalidad, carga horaria, "regulares", "aprobadas", opciones]
+   "1-2" = materias 1 y 2 · "" = ninguna · "ALL" = todas las materias del plan */
+function rows(list){
+  return list.map(([id,n,lv,m,h,r,a,o])=>Object.assign({id:String(id), n, lv, m:m||"", h:h||0,
+    r: r==="ALL" ? "ALL" : (r ? String(r).split("-") : []),
+    a: a ? String(a).split("-") : []}, o||{}));
+}
+function elecs(list, pre){
+  return list.map(([n,m,h,r,a,o],i)=>Object.assign({id:(pre||"e")+(i+1), n, lv:0, m:m||"", h:h||0, elec:true,
+    r: r ? String(r).split("-") : [], a: a ? String(a).split("-") : []}, o||{}));
+}
+
+/* ===== Ingeniería en Sistemas de Información ===== */
+const ISI_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [3,"Física I",1,"A",5,"",""],
+  [4,"Inglés I",1,"A",2,"",""],
+  [5,"Lógica y Estructuras Discretas",1,"1C-2C",3,"",""],
+  [6,"Algoritmos y Estructuras de Datos",1,"A",5,"",""],
+  [7,"Arquitectura de Computadoras",1,"2C-1C",4,"",""],
+  [8,"Sistemas y Procesos de Negocio",1,"1C-2C",3,"",""],
+  [11,"Ingeniería y Sociedad",1,"2C-1C",2,"","",{lvSF:2}],
+  [9,"Análisis Matemático II",2,"A",5,"1-2",""],
+  [10,"Física II",2,"A",5,"1-3",""],
+  [12,"Inglés II",2,"A",2,"4","",{lvSF:3}],
+  [13,"Sintaxis y Semántica de los Lenguajes",2,"1C-2C",4,"5-6",""],
+  [14,"Paradigmas de Programación",2,"1C-2C",4,"5-6",""],
+  [15,"Sistemas Operativos",2,"A",4,"7",""],
+  [16,"Análisis de Sistemas de Información",2,"A",6,"6-8","",{int:true}],
+  [17,"Probabilidad y Estadística",3,"1C-2C",3,"1-2",""],
+  [18,"Economía",3,"2C-1C",3,"","1-2"],
+  [19,"Bases de Datos",3,"1C-2C",4,"13-16","5-6"],
+  [20,"Desarrollo de Software",3,"1C-2C",4,"14-16","5-6"],
+  [21,"Comunicación de Datos",3,"A",4,"","3-7"],
+  [22,"Análisis Numérico",3,"2C-1C",3,"9","1-2"],
+  [23,"Diseño de Sistemas de Información",3,"A",6,"14-16","4-6-8",{int:true}],
+  [99,"Seminario Integrador (Analista)",3,"2C",4,"16","6-8-13-14",{only:"frc",seminario:true}],
+  [24,"Legislación",4,"2C-1C",2,"11",""],
+  [25,"Ingeniería y Calidad de Software",4,"2C-1C",3,"19-20-23","13-14"],
+  [26,"Redes de Datos",4,"A",4,"15-21",""],
+  [27,"Investigación Operativa",4,"A",4,"17-22",""],
+  [28,"Simulación",4,"1C-2C",3,"17","9"],
+  [29,"Tecnologías para la Automatización",4,"2C-1C",3,"10-22","9"],
+  [30,"Administración de Sistemas de Información",4,"A",6,"18-23","16",{int:true}],
+  [31,"Inteligencia Artificial",5,"2C-1C",3,"28","17-22"],
+  [32,"Ciencia de Datos",5,"2C-1C",3,"28","17-19"],
+  [33,"Sistemas de Gestión",5,"1C-2C",4,"18-27","23"],
+  [34,"Gestión Gerencial",5,"1C-2C",3,"24-30","18"],
+  [35,"Seguridad en los Sistemas de Información",5,"1C-2C",3,"26-30","20-21"],
+  [36,"Proyecto Final",5,"A",6,"25-26-30","12-20-23",{int:true,pf:true,rendirAll:true}],
+  ["pps","Práctica Profesional Supervisada",5,"",0,"25-26-30","12-20-23",{pps:true}],
+];
+const ISI_FRC_E = [
+  ["Backend de Aplicaciones","2C",0,"14-13","6",{cr:4,lv:3}],
+  ["Green Software","1C-2C",0,"20-19","14-13",{cr:3,lv:4}],
+  ["Gestión Industrial de la Producción","1C",0,"19","8-16",{cr:3,lv:4}],
+  ["Gestión de la Mejora de los Procesos","1C",0,"19","8-16",{cr:3,lv:4}],
+  ["Desarrollo y Operaciones (DevOps)","1C",0,"19-20","14-13",{cr:3,lv:4}],
+  ["Desarrollo de Aplicaciones con Objetos","2C",0,"13","6",{cr:3,lv:4}],
+  ["Comunicación Multimedial en el Desarrollo de Sistemas de Información","2C",0,"19","8-16",{cr:3,lv:4,sh:"Comunicación Multimedial en el Desarrollo de SI"}],
+  ["Arquitectura de Software","1C",0,"19-20","14-13",{cr:3,lv:4}],
+  ["Desarrollo de Tecnología Blockchain","1C",0,"26-19","14-20",{cr:3,lv:5}],
+  ["Creatividad e Innovación en Ingeniería","1C-2C",0,"30","20",{cr:3,lv:5}],
+  ["Auditorías de SI/TI","1C",0,"30","20",{cr:3,lv:5}],
+  ["Gerenciamiento Estratégico","1C",0,"30","20",{cr:3,lv:5}],
+  ["Consultoría en Negocios Digitales","1C",0,"30","20",{cr:3,lv:5}],
+  ["Emprendimientos Tecnológicos","1C",0,"30","16-19",{cr:3,lv:5}],
+  ["Decisiones en Escenarios Complejos","1C",0,"27","19",{cr:3,lv:5}],
+  ["Testing de Software","2C",0,"25","19-20",{cr:3,lv:5}],
+  ["Seguridad en el Desarrollo de Software","2C",0,"26-19","20-8",{cr:3,lv:5}],
+  ["Integración de Aplicaciones en Entorno Web","2C",0,"26-19","19-20",{cr:3,lv:5}],
+  ["Ingeniería de Software de Fuentes Abiertas/Libres","2C",0,"19-20-26","13-14",{cr:3,lv:5,sh:"Software de Fuentes Abiertas/Libres"}],
+];
+const ISI_SF_E = [
+  ["Investigación Tecnológica","",0,"16-13-14","16-13-14",{lv:3,tag:"E1"}],
+  ["Arquitecturas Móviles","",0,"23-25","14",{lv:4,tag:"E2"}],
+  ["Programación Web","",0,"17-19-23","13-14-17-19-23",{lv:4,tag:"E3"}],
+  ["Informática Industrial Avanzada","",0,"","",{lv:5,tbd:true,tag:"E4"}],
+  ["Prospectiva Profesional","",0,"","",{lv:5,tbd:true,tag:"E5"}],
+  ["Calidad en el Desarrollo de Software","",0,"","",{lv:5,tbd:true,tag:"E6"}],
+  ["Sistema de Apoyo a la Gestión y a las Decisiones","",0,"","",{lv:5,tbd:true,tag:"E7"}],
+  ["Visión por Computadoras","",0,"","",{lv:5,tbd:true,tag:"E8"}],
+];
+
+/* ===== Ingeniería Química ===== */
+const QUI_CORE = [
+  [1,"Introducción a la Ingeniería Química (Int. I)",1,"1C",6,"","",{int:true}],
+  [2,"Ingeniería y Sociedad",1,"1C",4,"",""],
+  [3,"Álgebra y Geometría Analítica",1,"1C",10,"",""],
+  [4,"Análisis Matemático I",1,"1C",10,"",""],
+  [6,"Química",1,"2C",10,"",""],
+  [7,"Sistemas de Representación",1,"2C",4,"",""],
+  [12,"Análisis Matemático II",1,"2C",10,"3-4",""],
+  [16,"Inglés I",1,"2C",4,"",""],
+  [5,"Física I",2,"1C",10,"",""],
+  [8,"Fundamentos de Informática",2,"1C",4,"",""],
+  [10,"Probabilidad y Estadística",2,"1C",6,"3-4",""],
+  [11,"Química Inorgánica",2,"1C",8,"6",""],
+  [26,"Inglés II",2,"1C",4,"16",""],
+  [9,"Introducción a Equipos y Procesos (Int. II)",2,"2C",6,"1-6","",{int:true}],
+  [13,"Física II",2,"2C",10,"4-5",""],
+  [14,"Química Orgánica",2,"2C",10,"6",""],
+  [19,"Matemática Superior Aplicada",2,"2C",6,"12","3-4"],
+  [18,"Termodinámica",3,"1C",8,"11-12-13","4-6"],
+  [20,"Ciencia de los Materiales",3,"1C",4,"9-11-14","1-6"],
+  [23,"Química Analítica",3,"1C",8,"10-11-14","2-6"],
+  [24,"Microbiología y Química Biológica",3,"1C",6,"11-14","6"],
+  [30,"Economía",3,"1C",6,"9","2-3"],
+  [17,"Balances de Masa y Energía (Int. III)",3,"2C",6,"6-7-8-9-13","1-3-4",{int:true}],
+  [15,"Legislación",3,"2C",4,"1-2",""],
+  [21,"Fisicoquímica",3,"2C",8,"9-12-13","3-4-6"],
+  [22,"Fenómenos de Transporte",3,"2C",10,"9-12-13","3-4-6"],
+  [25,"Química Aplicada",3,"2C",4,"9-11-13-14","1-2-6-16"],
+  [28,"Operaciones Unitarias I",4,"1C",10,"17-18-22","9-12-13"],
+  [29,"Tecnología de la Energía Térmica",4,"1C",10,"17-18-21-22","9-12-13"],
+  [32,"Ingeniería de las Reacciones Químicas",4,"1C",10,"17-18-21-22","11-12-14"],
+  [27,"Diseño, Simulación, Optimización y Seguridad de Procesos (Int. IV)",4,"2C",8,"17-19","7-8-9-12-26",{int:true,sh:"Diseño, Simulación y Seguridad de Procesos (Int. IV)"}],
+  [31,"Operaciones Unitarias II",4,"2C",10,"18-21-22","9-12-13-14"],
+  [39,"Higiene y Seguridad de Procesos",4,"2C",4,"11-14-17","9"],
+  [34,"Organización Industrial",4,"2C",6,"10","2-9-15"],
+  [38,"Procesos Biotecnológicos",4,"2C",6,"17-21-22-24","9-11-14"],
+  [41,"Proyecto Final (Int. V)",5,"1C-2C",4,"27-28-29-31-32-34","17-21-22-25-30",{int:true,pf:true}],
+  [35,"Control Automático de Procesos",5,"1C",8,"27-31","17-19-23"],
+  [36,"Mecánica Industrial",5,"1C",6,"9-21","5-11-20"],
+  [37,"Ingeniería Ambiental",5,"1C",6,"25-28-31-32","15-17-23"],
+  [33,"Calidad y Control Estadístico de Procesos",5,"2C",6,"10-25","4"],
+  [40,"Máquinas e Instalaciones Eléctricas",5,"1C",4,"28","9-13"],
+  ["pps","Prácticas Profesionales Supervisadas",5,"",150,"27-28-29-31-32-34","17-21-22-25-30",{pps:true}],
+];
+const QUI_E = [
+  ["Tecnología de los Alimentos","1C",6,"38","22"],
+  ["Ingeniería de las Instalaciones","2C",4,"36",""],
+  ["Física de los Materiales","2C",6,"20-21","14"],
+  ["Formación de Tutores Emprendedores","2C",4,"34","15"],
+  ["Catalizadores y Procesos Catalíticos","2C",6,"32","21"],
+  ["Introducción a la Investigación Científica","2C",4,"27-28-32","17-22-26"],
+  ["Gestión de Potencial Humano","1C",4,"34","15"],
+  ["Herramientas de Dirección y Gestión Empresarial","2C",4,"","15-30"],
+  ["Planificación, Desarrollo y Seguimiento de Proyectos Industriales","1C",4,"27-34","17-30",{sh:"Planificación y Seguimiento de Proyectos Industriales"}],
+];
+
+/* ===== Ingeniería en Energía Eléctrica ===== */
+const ELE_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [3,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [4,"Sistemas de Representación",1,"A",3,"",""],
+  [5,"Física I",1,"A",5,"",""],
+  [6,"Química General",1,"A",5,"",""],
+  [7,"Integración Eléctrica I",1,"A",3,"","",{int:true}],
+  [8,"Fundamentos de Informática",1,"A",2,"",""],
+  [9,"Física II",2,"A",5,"1-5",""],
+  [10,"Probabilidad y Estadística",2,"A",3,"1-2",""],
+  [11,"Electrotecnia I",2,"A",6,"1-2-5",""],
+  [12,"Estabilidad",2,"A",4,"1-2-5",""],
+  [13,"Mecánica Técnica",2,"A",2,"1-5",""],
+  [14,"Integración Eléctrica II",2,"A",3,"1-5-7","",{int:true}],
+  [15,"Inglés I",2,"A",2,"",""],
+  [16,"Análisis Matemático II",2,"A",5,"1-2",""],
+  [17,"Cálculo Numérico",2,"A",2,"1-2-5-8",""],
+  [18,"Tecnología y Ensayo de los Materiales Eléctricos",3,"A",3,"6-9","1-5"],
+  [19,"Instrumentos y Mediciones Eléctricas",3,"A",6,"10-11","1-2-5"],
+  [20,"Teoría de los Campos",3,"A",3,"9-16","1-2-5"],
+  [21,"Física III",3,"A",2,"9-16","1-2-5"],
+  [22,"Máquinas Eléctricas I",3,"A",6,"9-11-16-17","1-5"],
+  [23,"Electrotecnia II",3,"A",4,"9-11-16","1-2-5"],
+  [24,"Termodinámica",3,"A",3,"9-16","1-2-5"],
+  [25,"Fundamentos para el Análisis de Señales",3,"A",3,"16-17","1-2"],
+  [26,"Taller Interdisciplinario",3,"A",0,"9-11-16-17","1-5",{int:true}],
+  [27,"Inglés II",4,"A",2,"","15"],
+  [28,"Economía",4,"A",3,"","3"],
+  [29,"Electrónica I",4,"A",4,"11","1-5"],
+  [30,"Máquinas Eléctricas II",4,"A",6,"18-19-20-22-23","6-9-10-11-15-16"],
+  [31,"Seguridad, Riesgo Eléctrico y Ambiente",4,"A",2,"6-11-18-20","1-2-5-9-16"],
+  [32,"Instalaciones Eléctricas y Luminotecnia",4,"A",6,"18-22-23","6-9-11-14-15-16"],
+  [33,"Control Automático",4,"A",5,"23-25","11-16"],
+  [34,"Máquinas Térmicas, Hidráulicas y de Fluidos",4,"A",3,"12-13-24","9-16"],
+  [35,"Legislación",4,"A",2,"","3"],
+  [36,"Electrónica II",5,"A",3,"23-29","11-26"],
+  [37,"Generación, Transmisión y Distribución de la Energía Eléctrica",5,"A",6,"21-30-34","12-13-18-22-23-24",{sh:"Generación, Transmisión y Distribución"}],
+  [38,"Sistemas de Potencia",5,"A",4,"30-33","18-22-23-26"],
+  [39,"Accionamientos y Controles Eléctricos",5,"A",4,"29-30-33","11-18-22-23-25-26"],
+  [40,"Organización y Administración de Empresas",5,"A",2,"28-35","26"],
+  [41,"Proyecto Final",5,"A",3,"28-30-32-33","18-19-22-23-25-26-27",{pf:true}],
+  [42,"Prácticas Profesionales Supervisadas",5,"A",150,"28-30-32-33","18-19-22-23-25-26-27",{pps:true}],
+];
+const ELE_E = [
+  ["Impacto Ambiental de Líneas y Centrales Eléctricas","A",2,"31","20"],
+  ["Centrales y Protecciones Eléctricas","A",3,"30-34","18-21-22-23-24"],
+  ["Legislación Laboral","A",2,"28-25","3"],
+  ["Elementos de Máquinas y Tecnología Mecánica","A",3,"12-13","1-2-5"],
+  ["Fuentes no Convencionales de Energía","A",3,"29-34","21-24"],
+  ["Transmisión de Datos en Sistemas Eléctricos","A",2,"25-26-32","8-19"],
+];
+
+/* ===== Ingeniería Civil ===== */
+const CIV_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [3,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [4,"Ingeniería Civil I",1,"1C",3,"","",{int:true}],
+  [5,"Sistemas de Representación",1,"2C",3,"",""],
+  [6,"Química General",1,"A",5,"",""],
+  [7,"Física I",1,"A",5,"",""],
+  [8,"Fundamentos de Informática",1,"2C",2,"",""],
+  [9,"Análisis Matemático II",2,"A",5,"1-2",""],
+  [10,"Estabilidad",2,"A",5,"1-2-5-7-8",""],
+  [11,"Ingeniería Civil II (E.I.)",2,"A",3,"3-4-5-8","",{int:true}],
+  [12,"Tecnología de los Materiales",2,"A",4,"1-5-6-7",""],
+  [13,"Física II",2,"A",5,"1-7",""],
+  [14,"Probabilidad y Estadística",2,"A",3,"1-2",""],
+  [15,"Inglés I",2,"A",2,"3",""],
+  [16,"Resistencia de Materiales",3,"1C",4,"10","1-2-7-8"],
+  [17,"Tecnología del Hormigón",3,"2C",2,"12-14-15","1-2-6-7"],
+  [18,"Tecnología de la Construcción",3,"A",6,"10-11-12-15","1-2-4-5-6-7-8"],
+  [19,"Geotopografía",3,"A",4,"9-11-13-14","1-2-4-5-7"],
+  [20,"Hidráulica General y Aplicada",3,"A",5,"9-10-11-13-14","1-2-5-7-8"],
+  [21,"Cálculo Avanzado",3,"2C",2,"9-10-12-14","1-2-5-7-8"],
+  [22,"Instalaciones Eléctricas y Acústicas",3,"2C",2,"11-12-13","1-2-4-5-6-7"],
+  [23,"Instalaciones Termomecánicas",3,"1C",2,"11-12-13","1-2-4-5-6-7"],
+  [24,"Economía",3,"A",3,"11-14-15","1-2-3-4-8"],
+  [25,"Inglés II",3,"A",2,"15","3-4"],
+  [26,"Geotecnia",4,"1C",5,"16-17-18-19-20","9-10-11-12-13-14"],
+  [27,"Instalaciones Sanitarias y de Gas",4,"A",3,"18-19-20-24","5-6-7-8-12"],
+  [28,"Diseño Arquitectónico, Planeamiento y Urbanismo (E.I.)",4,"A",5,"18-19-22-23-24-25","10-11-12-15",{int:true,sh:"Diseño Arquitectónico y Urbanismo (E.I.)"}],
+  [29,"Análisis Estructural I",4,"1C",5,"16-17","9-10-11-14"],
+  [30,"Estructuras de Hormigón",4,"2C",5,"16-17-18-19-25","9-10-11-12-13-14"],
+  [31,"Hidrología y Obras Hidráulicas",4,"A",4,"16-18-19-20-24-25","9-10-11-12-13-14"],
+  [32,"Ingeniería Legal",4,"2C",3,"9-11-14-15","1-2-3-4-8"],
+  [33,"Construcciones Metálicas y de Madera",5,"2C",4,"21-29","16-17-18-19"],
+  [34,"Cimentaciones",5,"1C",3,"21-26-29-30-31","16-17-18-19-20"],
+  [35,"Ingeniería Sanitaria",5,"A",3,"26-27-31","17-18-19-20-25"],
+  [36,"Organización y Conducción de Obras",5,"A",5,"26-27-28-30-31","17-18-19-20-22-23-24-25"],
+  [37,"Vías de Comunicación I",5,"1C",4,"17-18-19","9-10-11-12-14-15"],
+  [38,"Análisis Estructural II",5,"1C",5,"21-26-29-30-31","16-17-18-19-25"],
+  [39,"Vías de Comunicación II",5,"2C",4,"26-30-31-32-37","16-17-18-19-20-24"],
+  [40,"Gestión Ambiental y Desarrollo Sustentable",5,"2C",3,"26-28-31-32","20-24-25"],
+  [41,"Proyecto Final (E.I.)",6,"1C",4,"26-27-28-29-30-31-32","15-16-17-18-19-20-22-23-24-25",{int:true,pf:true}],
+  ["pps","Prácticas Supervisadas",6,"A",150,"26-27-28-29-30-31-32","15-16-17-18-19-20-22-23-24-25",{pps:true}],
+];
+const CIV_E = [
+  ["Análisis Estructural III","2C",6,"34-38","26-29-30"],
+  ["Dinámica Estructural","2C",6,"29-34-38","26-30"],
+  ["Diseño Arquitectónico y Planeamiento","1C-2C",6,"24-26-32","18-28"],
+  ["Geotecnia Experimental","2C",6,"34","26"],
+  ["Hidrología Urbana","1C",6,"28-31","20"],
+  ["Línea de Ribera y Ordenamiento Territorial","1C",6,"18-30-31-32-34","20-26-27"],
+  ["Obras Fluviales y Marítimas","1C",6,"31","20-26"],
+  ["Obras Subterráneas","2C",6,"34","26"],
+  ["Vialidad Especial","2C",6,"31-39","11-19-37"],
+  ["Prefabricación","2C",4,"34","30"],
+  ["Puentes","1C",6,"33-34-38","30"],
+  ["Introducción a los Sistemas de Información Geográficos","1C",6,"31","19-21",{sh:"Intro. a los Sistemas de Información Geográficos"}],
+  ["Tránsito y Transporte","2C",6,"34","19-37"],
+  ["Uso del Recurso Hídrico","2C",6,"30-31-32-34-37","20-27"],
+];
+
+/* ===== Ingeniería Metalúrgica ===== */
+const MET_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [3,"Física I",1,"A",5,"",""],
+  [4,"Química General",1,"A",5,"",""],
+  [5,"Ingeniería de los Procesos I",1,"A",3,"","",{int:true}],
+  [6,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [7,"Sistemas de Representación",1,"A",3,"",""],
+  [8,"Fundamentos de Informática",1,"A",2,"",""],
+  [9,"Inglés I",1,"A",2,"",""],
+  [10,"Física II",2,"A",5,"1-3",""],
+  [11,"Ingeniería de los Procesos II",2,"A",3,"4-5","",{int:true}],
+  [12,"Análisis Matemático II",2,"A",5,"1-2",""],
+  [13,"Termodinámica Metalúrgica",2,"A",4,"1-4",""],
+  [14,"Química Inorgánica y Orgánica",2,"A",4,"4",""],
+  [15,"Técnicas de Análisis",2,"2C",3,"3-4",""],
+  [16,"Mineralogía y Tratamiento de los Minerales",2,"1C",3,"4",""],
+  [17,"Probabilidad y Estadística",2,"A",3,"1-2",""],
+  [18,"Inglés II",2,"A",2,"","9"],
+  [19,"Higiene y Seguridad e Ingeniería Ambiental",3,"1C",2,"4-8","6"],
+  [20,"Metalurgia Física I",3,"A",4,"10-12","1-3"],
+  [21,"Mecánica de los Fluidos",3,"2C",3,"12-13","1-3"],
+  [22,"Estabilidad y Resistencia de los Materiales",3,"1C",3,"1-3","7"],
+  [23,"Fisicoquímica Metalúrgica",3,"A",4,"13-14","1-4"],
+  [24,"Instalaciones Térmicas Metalúrgicas",3,"2C",3,"13","1-4"],
+  [25,"Ciencia de los Materiales",3,"1C",3,"11-14","4-5"],
+  [26,"Ensayo de Materiales",3,"1C",3,"10","7"],
+  [27,"Electrotecnia y Sistemas de Control en Plantas Industriales",3,"2C",3,"10","1-2-3",{sh:"Electrotecnia y Control en Plantas Industriales"}],
+  [28,"Técnicas de Estudio Aplicadas a Materiales",3,"A",3,"10-15","4"],
+  [29,"Taller de Integración",3,"2C",2,"7-11-14-15","5",{int:true}],
+  [30,"Metalurgia Física II",4,"A",4,"20-25","10-11"],
+  [31,"Metalurgia Extractiva de los No Ferrosos",4,"2C",4,"19-23-24","13-14-16"],
+  [32,"Refractarios y Cerámicos",4,"1C",3,"19-24-25","13-14-16"],
+  [33,"Degradación, Corrosión y Protección de Materiales",4,"1C",3,"23-26-27","10-13-14"],
+  [34,"Pulvimetalurgia y Recubrimiento de Materiales",4,"2C",3,"16-25","11-13"],
+  [35,"Metalografía y Tratamiento Térmico de los Ferrosos",4,"A",4,"20-24-25","13-17",{sh:"Metalografía y Trat. Térmico de los Ferrosos"}],
+  [36,"Gestión y Organización Empresarial",4,"2C",2,"17-18-29","19"],
+  [37,"Cálculo y Modelización Numérica",4,"1C",3,"21-25","12"],
+  [38,"Economía",4,"A",3,"","6"],
+  [39,"Legislación",4,"A",2,"","6"],
+  [40,"Soldadura",5,"1C",3,"30-35","27-29"],
+  [41,"Fundición de los Metales Ferrosos y No Ferrosos",5,"2C",3,"24-30","25"],
+  [42,"Metalografía y Tratamiento Térmico de los No Ferrosos",5,"1C",3,"30-34-35","20",{sh:"Metalografía y Trat. Térmico de los No Ferrosos"}],
+  [43,"Procesos de Conformación Plástica",5,"A",3,"22-26-30","20"],
+  [44,"Procesos de Reducción y Aceleración",5,"A",4,"21-24-32","23"],
+  [45,"Modelización de los Procesos Metalúrgicos",5,"2C",3,"37","21"],
+  [46,"Metalurgia de la Laminación y Productos Especiales",5,"2C",3,"30-33-35","29",{sh:"Metalurgia de la Laminación y Prod. Especiales"}],
+  [47,"Reciclado y Economía Circular",5,"1C",3,"36-38-39","25"],
+  [48,"Proyecto Final",5,"A",4,"ALL","25-29",{pf:true}],
+];
+const MET_E = [
+  ["Avances en Metalurgia y Nuevos Materiales","A",7,"30-31-32","23-26",{cr:4}],
+  ["Ingeniería Gerencial","A",7,"36-38-39","17-19",{cr:4}],
+];
+
+/* ===== Ingeniería Electrónica ===== */
+const ELN_CORE = [
+  [1,"Informática I",1,"A",5,"",""],
+  [2,"Álgebra y Geometría Analítica",1,"1C",10,"",""],
+  [3,"Análisis Matemático I",1,"1C",10,"",""],
+  [4,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [5,"Análisis Matemático II",1,"2C",10,"2-3",""],
+  [6,"Física I",1,"2C",10,"",""],
+  [7,"Diseño Asistido por Computadora",1,"A",3,"",""],
+  [8,"Informática II",2,"A",5,"1-2-3",""],
+  [9,"Análisis de Señales y Sistemas",2,"A",6,"5","2-3"],
+  [10,"Química General",2,"A",5,"",""],
+  [11,"Física II",2,"1C",10,"3-6",""],
+  [12,"Probabilidad y Estadística",2,"A",3,"2-3",""],
+  [13,"Física Electrónica",2,"2C",10,"11","2-3-6"],
+  [14,"Inglés I",2,"A",2,"",""],
+  [15,"Teoría de los Circuitos I",3,"A",6,"5-11","3-6"],
+  [16,"Técnicas Digitales I",3,"A",4,"1","2"],
+  [17,"Dispositivos Electrónicos",3,"A",5,"1-3-10",""],
+  [18,"Legislación",3,"A",2,"8","4"],
+  [19,"Electrónica Aplicada I",3,"A",5,"10-11","1-3-6"],
+  [20,"Medios de Enlace",3,"A",4,"5-11","2-3-6"],
+  [21,"Inglés II",3,"A",2,"","14"],
+  [22,"Técnicas Digitales II",4,"A",5,"8-16-19","10-11"],
+  [23,"Medidas Electrónicas I",4,"A",5,"9-15-16-19","5-10-11"],
+  [24,"Teoría de los Circuitos II",4,"A",5,"9-15","5-11"],
+  [25,"Máquinas e Instalaciones Eléctricas",4,"A",4,"9-15","5-11"],
+  [26,"Sistemas de Comunicaciones",4,"A",4,"9-12-19-20","5-11"],
+  [27,"Electrónica Aplicada II",4,"A",5,"9-13-15-17-19","5-11-14"],
+  [28,"Seguridad, Higiene y Medio Ambiente",4,"A",2,"","4-10"],
+  [29,"Técnicas Digitales III",5,"A",5,"22","8-10-19"],
+  [30,"Medidas Electrónicas II",5,"A",5,"22-23-26-27","7-13-15-16-19-21"],
+  [31,"Sistemas de Control",5,"A",4,"24-25","13-15"],
+  [32,"Electrónica Aplicada III",5,"A",5,"24-26-27","13-15-19"],
+  [33,"Tecnología Electrónica",5,"A",5,"23","13-16-19"],
+  [34,"Electrónica de Potencia",5,"A",4,"23-25-27","13-16-19"],
+  [35,"Organización Industrial",5,"A",2,"18",""],
+  [36,"Economía",6,"1C",6,"8","4"],
+  [37,"Proyecto Final",6,"1C",8,"29-30-32","22-23-25-27",{pf:true,rendirAll:true}],
+  ["pps","Práctica Profesional Supervisada",6,"",200,"","",{pps:true,tbd:true}],
+];
+const ELN_E = [
+  ["Fundamentos de Robótica Móvil","1C",6,"29-31-34","8-22-23"],
+  ["Control de Procesos","1C",6,"27-31-34","23-25"],
+  ["Tecnologías para la Transmisión Digital de Video","1C",6,"29-30-32","9-24-26",{sh:"Transmisión Digital de Video"}],
+  ["Software en Tiempo Real","1C",6,"29","22"],
+  ["Técnicas Digitales IV","1C",6,"27-29-30","16-19-23"],
+  ["Introducción a las Fibras Ópticas. Arquitectura de Redes","1C",6,"20-26","30-32",{sh:"Fibras Ópticas y Arquitectura de Redes"}],
+  ["Sistemas de Telecomunicaciones","1C",6,"26-32","12-23"],
+  ["Equipos de Microondas","1C",6,"30-32","12-24-26"],
+  ["Sistemas de Comunicaciones II","1C",6,"29-30-32","12-24-26"],
+  ["Sistemas de Comunicaciones III","1C",6,"29-30-32","12-24-26"],
+  ["Bioelectrónica","1C",6,"30-33-34","23-27"],
+  ["Fundamentos de Acústica y Electroacústica","1C",6,"27-29-30","19-23-24"],
+  ["Visión por Computadora","1C",6,"29","22-24"],
+];
+
+/* ===== Ingeniería Industrial ===== */
+const IND_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Química General",1,"A",5,"",""],
+  [3,"Sistemas de Representación",1,"A",3,"",""],
+  [4,"Informática I",1,"A",3,"",""],
+  [5,"Pensamiento Sistémico",1,"A",3,"",""],
+  [6,"Física I",1,"A",5,"",""],
+  [7,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [8,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [9,"Análisis Matemático II",2,"A",5,"1-7",""],
+  [10,"Administración General",2,"A",4,"4-5-7-8",""],
+  [11,"Probabilidad y Estadística",2,"A",3,"1-7",""],
+  [12,"Ciencias de los Materiales",2,"A",4,"2-6",""],
+  [13,"Física II",2,"A",5,"1-6",""],
+  [14,"Economía General",2,"A",4,"1-5-8",""],
+  [15,"Informática II",2,"A",3,"4",""],
+  [16,"Inglés I",2,"A",2,"",""],
+  [17,"Costos y Presupuestos",3,"A",3,"10-14","1-4-5-7-8"],
+  [18,"Estudio del Trabajo",3,"A",4,"10-11","1-3-4-5-7-8"],
+  [19,"Comercialización",3,"A",3,"10-11-14","1-4-5-7-8"],
+  [20,"Termodinámica y Máquinas Térmicas",3,"A",4,"2-13","1-6"],
+  [21,"Estática y Resistencia de los Materiales",3,"A",4,"9-12","1-2-6-7"],
+  [22,"Mecánica de los Fluidos",3,"A",3,"9","1-6-7"],
+  [23,"Economía de la Empresa",3,"A",3,"10-14","1-4-5-7-8"],
+  [24,"Electrotecnia y Máquinas Eléctricas",3,"A",5,"13","1-6"],
+  [25,"Análisis Numérico y Cálculo Avanzado",3,"A",2,"9","1-7"],
+  [26,"Seguridad, Higiene e Ingeniería Ambiental",4,"A",3,"18","10-11"],
+  [27,"Investigación Operativa",4,"A",4,"9-11-25","1-7"],
+  [28,"Procesos Industriales",4,"A",5,"18-20-24","2-10-12-13"],
+  [29,"Mecánica y Mecanismos",4,"A",3,"9","1-6-7"],
+  [30,"Evaluación de Proyectos",4,"A",5,"17-18-19-23","10-11-14-16"],
+  [31,"Planificación y Control de la Producción",4,"A",4,"18","10-11"],
+  [32,"Diseño de Producto",4,"A",2,"15-19","3-4-10-11-14"],
+  [33,"Inglés II",4,"A",2,"16",""],
+  [34,"Instalaciones Industriales",4,"A",3,"20-21-22-24","2-9-12-13"],
+  [35,"Legislación",4,"A",2,"","10"],
+  [36,"Mantenimiento",5,"A",3,"34","20-21-24"],
+  [37,"Manejo de Materiales y Distribución de Planta",5,"A",3,"18-29","9-10-21"],
+  [38,"Comercio Exterior",5,"A",3,"30","18-19-23"],
+  [39,"Relaciones Industriales",5,"A",3,"18","10-11"],
+  [40,"Ingeniería en Calidad",5,"A",3,"18","10-11"],
+  [41,"Control de Gestión",5,"A",3,"17-23","10-14"],
+  [42,"Proyecto Final",5,"A",6,"25-26-27-28-30-31","18-19-20-21-22-23-24-33",{pf:true}],
+  ["pps","Práctica Profesional Supervisada",5,"",200,"25-26-27-28-30-31","18-19-20-21-22-23-24-33",{pps:true}],
+];
+const IND_E = [
+  ["Gestión Ambiental","1C",4,"26","5",{cr:2}],
+  ["Gestión de Proyectos","1C",4,"27-31-32","10-14-17-18",{cr:2}],
+  ["Gestión Emprendedora","1C",4,"30-31","10-17-19-23",{cr:2}],
+  ["Logística","1C",4,"27-30-31","18-23",{cr:2}],
+  ["Política Económica","2C",4,"30","19-23",{cr:2}],
+  ["Energías Renovables","1C",4,"20-24-26-28-32","2",{cr:2}],
+  ["Gestión del Conocimiento, la Innovación y Economía Crítica","2C",4,"18-27","10-25",{cr:2,sh:"Gestión del Conocimiento e Innovación"}],
+  ["Coaching de Formadores","2C",6,"17-18-19","10-14",{cr:3}],
+  ["Simulación","2C",6,"27-30-31-32","18",{cr:3}],
+  ["Análisis de Datos I","2C",4,"25-27","10-11-14-15-33",{cr:2}],
+  ["Sustentabilidad y Nuevas Economías","1C",4,"17-18-19-30","10-14",{cr:2}],
+  ["CNH Cátedra IN STU","2C",4,"31-32-27","10-14-17-18-19",{cr:2}],
+];
+
+/* ===== Ingeniería Mecánica ===== */
+const MEC_CORE = [
+  [1,"Análisis Matemático I",1,"A",5,"",""],
+  [2,"Química General",1,"A",5,"",""],
+  [3,"Álgebra y Geometría Analítica",1,"A",5,"",""],
+  [4,"Física I",1,"A",5,"",""],
+  [5,"Ingeniería y Sociedad",1,"A",2,"",""],
+  [6,"Ingeniería Mecánica I (Int.)",1,"A",2,"","",{int:true}],
+  [7,"Sistemas de Representación",1,"A",3,"",""],
+  [8,"Fundamentos de Informática",1,"A",2,"",""],
+  [9,"Materiales No Metálicos",2,"A",3,"2-4",""],
+  [10,"Estabilidad I",2,"A",4,"1-3-4",""],
+  [11,"Materiales Metálicos",2,"A",5,"2-4",""],
+  [12,"Análisis Matemático II",2,"A",5,"1-3",""],
+  [13,"Física II",2,"A",5,"1-4",""],
+  [14,"Ingeniería Ambiental y Seguridad Industrial",2,"A",3,"2-4",""],
+  [15,"Ingeniería Mecánica II (Int.)",2,"A",2,"4-6","",{int:true}],
+  [16,"Inglés I",2,"A",2,"",""],
+  [17,"Termodinámica",3,"A",5,"12-13","1-3-4"],
+  [18,"Mecánica Racional",3,"A",5,"10-12","1-3-4"],
+  [19,"Estabilidad II",3,"A",4,"10-12","1-3-4"],
+  [20,"Mediciones y Ensayos",3,"A",4,"10-11-13","1-4"],
+  [21,"Diseño Mecánico",3,"A",3,"9-10-11","4-6-7-8"],
+  [22,"Cálculo Avanzado",3,"A",3,"12","1-3-8"],
+  [23,"Ingeniería Mecánica III (Int.)",3,"A",2,"9-11-15","1-2-4-6",{int:true}],
+  [24,"Probabilidad y Estadística",3,"A",3,"1-3",""],
+  [25,"Inglés II",3,"A",2,"","16"],
+  [26,"Economía",4,"A",3,"15","5"],
+  [27,"Elementos de Máquinas (Int.)",4,"A",5,"9-11-18-19-23","2-10-12",{int:true}],
+  [28,"Tecnología del Calor",4,"A",3,"17","12-13"],
+  [29,"Metrología e Ingeniería de Calidad",4,"A",4,"20-24","3-11-13"],
+  [30,"Mecánica de los Fluidos",4,"A",4,"17","12-13"],
+  [31,"Electrotecnia y Máquinas Eléctricas",4,"A",4,"12-13","1-3-4"],
+  [32,"Electrónica y Sistemas de Control",4,"A",5,"12-13-22","1-3-4"],
+  [33,"Estabilidad III",4,"A",3,"19","1-3-4-10"],
+  [34,"Tecnología de Fabricación",5,"A",5,"27-29","9-10-11-21"],
+  [35,"Máquinas Alternativas y Turbomáquinas",5,"A",4,"28","13-17"],
+  [36,"Instalaciones Industriales",5,"A",5,"20-28-30-31-32","10-14-17"],
+  [37,"Organización Industrial",5,"A",3,"26","15"],
+  [38,"Legislación",5,"A",2,"15","5"],
+  [39,"Mantenimiento",5,"A",2,"20-26-27","11-13-18-19"],
+  [40,"Proyecto Final (Int.)",5,"A",5,"27-29-31-32","18-19-20-21",{int:true,pf:true,rendirAll:true}],
+  ["pps","Práctica Profesional Supervisada",5,"",0,"27-29-31-32","18-19-20-21",{pps:true}],
+];
+const MEC_E = [
+  ["Introducción a la Programación Computacional en Ingeniería","1C",1.5,"1-3-4-8","",{lv:2,sh:"Intro. a la Programación Computacional"}],
+  ["Tecnología Mecánica","2C",0,"1-5-6-7","",{lv:2}],
+  ["Sistemas de Representación Avanzada","2C",0,"1-5-6-7","",{lv:2}],
+  ["Fundamentos de Optimización de Ingeniería","1C",5,"18-19-21-22-27-30","",{lv:5}],
+  ["Automotores I","1C",2,"27-28","2-9-10",{lv:5}],
+  ["Diseño de Instalaciones Térmicas","1C",1.5,"27-28","11-18-19-20-21-22-23-24-25",{lv:5}],
+  ["Introducción al Método de Elementos Finitos","1C",2,"27-28-33","19-22",{lv:5,sh:"Intro. al Método de Elementos Finitos"}],
+  ["Gestión de Proyectos","1C",2,"27-28","17-18-19-20-21-22-23-24-25",{lv:5,dep:"ind"}],
+  ["Gestión Ambiental","1C",2,"27-28","17-18-19-20-21-22-23-24-25",{lv:5,dep:"ind"}],
+  ["Gestión Emprendedora","1C",2,"27-28","17-18-19-20-21-22-23-24-25",{lv:5,dep:"ind"}],
+  ["Logística","1C",2,"27-28","17-18-19-20-21-22-23-24-25",{lv:5,dep:"ind"}],
+  ["Análisis Estructural Estático Mediante el Método de Elementos Finitos","2C",2,"27-28-33","19-22",{lv:5,sh:"Análisis Estructural Estático (Elem. Finitos)"}],
+  ["Introducción a la Programación y Operación de Máquinas CNC","2C",1.5,"27-29","1-3-4-8-21",{lv:5,sh:"Programación y Operación de Máquinas CNC"}],
+  ["Sistemas Neumáticos e Hidráulicos","2C",1.5,"27-28","17-18-19-21-22-23-24-25",{lv:5}],
+  ["Automotores II","2C",2,"27-28","17-18-19-21-22-23-24-25",{lv:5}],
+  ["Innovación Abierta como Herramienta de Desarrollo Profesional","2C",0,"","",{lv:5,tbd:true,susp:true,dep:"rect",sh:"Innovación Abierta (Desarrollo Profesional)"}],
+  ["Introducción a la Investigación Científica","2C",0,"","",{lv:5,tbd:true,susp:true,dep:"rect"}],
+];
+
+/* ---------- Registro de carreras ---------- */
+const PPS_NOTE = "Para iniciar y acreditar la Práctica Supervisada hay que cumplir los requisitos de inscripción a Proyecto Final.";
+const CARRERAS = {
+  isi: { name:"Ingeniería en Sistemas de Información", short:"Sistemas", code:"ISI",
+    variants: {
+      frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+        core: rows(ISI_CORE).filter(x=>!x.only || x.only==="frc"),
+        elec: elecs(ISI_FRC_E),
+        credit: {by:"cr", need:20, label:"créditos electivos"},
+        notes:[ "<b>Electivas:</b> Ingeniería pide 20 créditos como mínimo. El título de Analista pide al menos 4 créditos de tercer nivel. Para rendir el Seminario Integrador hay que tener aprobadas las materias 1 a 23.",
+          "<b>Proyecto Final:</b> para rendirlo hay que aprobar todas las asignaturas previas del plan. "+PPS_NOTE ],
+        source:"Régimen de correlativas Plan 2023, CET AETI (FRC)." },
+      frsf: { label:"San Francisco", levels:5, hasMod:false,
+        core: rows(ISI_CORE).filter(x=>!x.only || x.only==="frsf").map(x=>x.lvSF ? Object.assign(x,{lv:x.lvSF}) : x),
+        elec: elecs(ISI_SF_E,"s"),
+        credit: null,
+        notes:[ "En San Francisco, Ingeniería y Sociedad va en nivel II e Inglés II en nivel III. Las electivas de 5.º nivel tienen correlativas a definir.",
+          "<b>Proyecto Final:</b> para rendirlo hay que aprobar todas las asignaturas previas del plan. "+PPS_NOTE ],
+        source:"Régimen de Correlatividades ISI Plan 2023, Ord. 1878, UTN FR San Francisco." }
+    }},
+  quimica: { name:"Ingeniería Química", short:"Química", code:"IQ",
+    variants: { frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+      core: rows(QUI_CORE), elec: elecs(QUI_E),
+      credit: {by:"h", need:24, label:"horas electivas"},
+      notes:[ "<b>Electivas:</b> el título pide como mínimo 24 horas cuatrimestrales (o 12 anuales) de electivas. Se cuentan las horas de cada electiva aprobada.",
+        "<b>Práctica Supervisada:</b> pide los requisitos de inscripción a Proyecto Final y completar un mínimo de 150 horas.",
+        "<b>Título intermedio:</b> Técnico Universitario en Química, con tercer año aprobado." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Química, CET AETI (FRC)." } }},
+  electrica: { name:"Ingeniería en Energía Eléctrica", short:"Eléctrica", code:"IEE",
+    variants: { frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+      core: rows(ELE_CORE), elec: elecs(ELE_E),
+      credit: null,
+      notes:[ "<b>Prácticas Profesionales Supervisadas:</b> 150 horas, con las mismas correlativas que Proyecto Final.",
+        "El régimen no indica cuántas electivas hay que aprobar." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería en Energía Eléctrica, CET AETI (FRC)." } }},
+  civil: { name:"Ingeniería Civil", short:"Civil", code:"IC",
+    variants: { frc: { label:"Córdoba (FRC)", levels:6, hasMod:true,
+      core: rows(CIV_CORE), elec: elecs(CIV_E),
+      credit: {by:"h", need:22, label:"horas electivas"},
+      notes:[ "<b>Electivas:</b> el título pide como mínimo 22 horas cuatrimestrales (u 11 anuales). Se cuentan las horas de cada electiva aprobada.",
+        "<b>Prácticas Supervisadas:</b> 150 horas. "+PPS_NOTE,
+        "E.I.: Espacio Integrador." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Civil, CET AETI (FRC)." } }},
+  metalurgica: { name:"Ingeniería Metalúrgica", short:"Metalúrgica", code:"IM",
+    variants: { frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+      core: rows(MET_CORE), elec: elecs(MET_E),
+      credit: {by:"cr", need:7, label:"créditos electivos"},
+      notes:[ "<b>Proyecto Final:</b> para cursarlo hay que tener <b>todas</b> las materias del plan regulares, y aprobadas la 25 y la 29.",
+        "<b>Electivas:</b> el título pide como mínimo 7 créditos; cada electiva aprobada da 4.",
+        "<b>Título intermedio:</b> Técnico Universitario en Metalurgia, al terminar tercer año.",
+        "El régimen no incluye la Práctica Supervisada." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Metalúrgica, CET AETI (FRC)." } }},
+  electronica: { name:"Ingeniería Electrónica", short:"Electrónica", code:"IE",
+    variants: { frc: { label:"Córdoba (FRC)", levels:6, hasMod:true,
+      core: rows(ELN_CORE), elec: elecs(ELN_E),
+      credit: null,
+      notes:[ "<b>Proyecto Final:</b> para cursarlo pide regulares 29, 30 y 32 y aprobadas 22, 23, 25 y 27. Para rendirlo hay que tener <b>todas</b> las materias aprobadas.",
+        "<b>Práctica Profesional Supervisada:</b> 200 horas. El régimen no indica sus correlativas.",
+        "<b>Título intermedio:</b> Técnico Universitario en Electrónica, al terminar cuarto año.",
+        "El régimen no indica cuántas electivas hay que aprobar." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Electrónica, CET AETI (FRC)." } }},
+  industrial: { name:"Ingeniería Industrial", short:"Industrial", code:"II",
+    variants: { frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+      core: rows(IND_CORE), elec: elecs(IND_E),
+      credit: {by:"cr", need:10, label:"créditos electivos"},
+      notes:[ "<b>Electivas:</b> el título pide como mínimo 10 créditos.",
+        "<b>Práctica Supervisada:</b> pide los requisitos de inscripción a Proyecto Final y completar un mínimo de 200 horas.",
+        "<b>Título intermedio:</b> Técnico Universitario en Administración, Producción y Gestión Industrial. Pide tercer año aprobado y la materia cuatrimestral Gestión Industrial.",
+        "En Estudio del Trabajo (18) la columna de aprobadas dice “1-3-4-5-7-8-”, con un guion final; se tomó 1-3-4-5-7-8." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Industrial, CET AETI (FRC)." } }},
+  mecanica: { name:"Ingeniería Mecánica", short:"Mecánica", code:"IMec",
+    variants: { frc: { label:"Córdoba (FRC)", levels:5, hasMod:true,
+      core: rows(MEC_CORE), elec: elecs(MEC_E),
+      credit: null,
+      notes:[ "<b>Proyecto Final:</b> para rendirlo hay que aprobar todas las asignaturas previas del plan. "+PPS_NOTE,
+        "Gestión de Proyectos, Gestión Ambiental, Gestión Emprendedora y Logística corresponden al Departamento de Ingeniería Industrial. Innovación Abierta e Introducción a la Investigación Científica las dicta Rectorado y figuran suspendidas.",
+        "La materia 33 figura en el régimen como “Estabilidad II”, igual que la 19; como pide Estabilidad II regular, acá se llama Estabilidad III.",
+        "El régimen no indica cuántas electivas hay que aprobar." ],
+      source:"Régimen de correlativas Plan 2023, Ingeniería Mecánica, CET AETI (FRC)." } }},
+};
+const ORDER = ["isi","industrial","mecanica","quimica","electrica","civil","metalurgica","electronica"];
+
+/* Electivas sin nivel en el régimen: se ubican un nivel después de su correlativa más alta */
+ORDER.forEach(k=>Object.values(CARRERAS[k].variants).forEach(v=>{
+  const lvOf = {}; v.core.forEach(x=>lvOf[x.id]=x.lv);
+  v.elec.forEach(e=>{
+    if(e.lv) return;
+    const m = Math.max(0, ...e.r.concat(e.a).map(id=>lvOf[id]||0));
+    e.lv = Math.min(v.levels, m+1);
+    e.lvAuto = true;
+  });
+}));
+
+/* ---------- Estado guardado ---------- */
+const KEY = "correlativas-utn-2023-v2";
+let store = {carr:{}, ui:{elec:true, dimLock:false}};
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw){ const p = JSON.parse(raw); if(p && typeof p==="object"){ store.carr = p.carr||{}; store.ui = Object.assign(store.ui, p.ui||{}); } }
+  else {
+    // Traer el progreso de la versión anterior (solo Sistemas)
+    const old = JSON.parse(localStorage.getItem("correlativas-isi-2023-v1")||"null");
+    if(old && old.s){
+      const s = {};
+      Object.entries(old.s).forEach(([k,v])=>{ const m1=/^fe(\d+)$/.exec(k), m2=/^E(\d+)$/.exec(k); s[m1?"e"+m1[1]:m2?"s"+m2[1]:k]=v; });
+      store.carr.isi = {s, v: old.sede==="frsf"?"frsf":"frc"};
+    }
+    const oldUi = JSON.parse(localStorage.getItem("correlativas-isi-2023-v1-ui")||"null");
+    if(oldUi) store.ui = Object.assign(store.ui, {elec:!!oldUi.elec, dimLock:!!oldUi.dimLock});
+  }
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function cstate(k){
+  if(!store.carr[k]) store.carr[k] = {s:{}, v:Object.keys(CARRERAS[k].variants)[0]};
+  if(!CARRERAS[k].variants[store.carr[k].v]) store.carr[k].v = Object.keys(CARRERAS[k].variants)[0];
+  if(!store.carr[k].s) store.carr[k].s = {};
+  return store.carr[k];
+}
+
+/* ---------- Motor de correlativas ---------- */
+let cur = null, V = null, ALL = [], BY = {}, CORE = [], sel = null;
+function load(k){
+  cur = k; const cs = cstate(k); V = CARRERAS[k].variants[cs.v];
+  CORE = V.core.map(x=>Object.assign({}, x));
+  ALL = CORE.concat(V.elec.map(x=>Object.assign({}, x)));
+  BY = {}; ALL.forEach(x=>BY[x.id]=x);
+}
+const SS = () => store.carr[cur].s;
+const S = id => SS()[id] || 0;              // 0 pendiente · 1 regular · 2 aprobada (o "hecha" en la PPS)
+const isReg = id => S(id) >= 1;
+const isApr = id => S(id) === 2;
+const plan = x => CORE.filter(c=>c.id!==x.id && !c.pps);   // "todas las materias del plan" salvo ella misma y la PPS
+const regList = x => x.r==="ALL" ? plan(x).map(c=>c.id) : x.r;
+
+function canCursar(x, ov){
+  if(x.tbd) return true;
+  const g = ov ? (id => (id in ov) ? ov[id] : S(id)) : S;
+  return regList(x).every(id=>g(id)>=1) && x.a.every(id=>g(id)===2);
+}
+function status(x){
+  const s = S(x.id);
+  if(s===2) return "aprob";
+  if(s===1) return "reg";
+  if(x.tbd) return "tbd";
+  return canCursar(x) ? "av" : "lock";
+}
+// Rendir final: la materia regular y todas sus correlativas aprobadas (con las reglas especiales de cada régimen)
+function rendirFaltan(x){
+  if(x.rendirAll) return plan(x).filter(c=>!isApr(c.id)).map(c=>c.id);
+  if(x.seminario) return CORE.filter(c=>/^\d+$/.test(c.id) && +c.id<=23 && !isApr(c.id)).map(c=>c.id);
+  return [...new Set(regList(x).concat(x.a))].filter(id=>!isApr(id));
+}
+const canRendir = x => !x.pps && S(x.id)===1 && rendirFaltan(x).length===0;
+const tag = x => x.pps ? "PPS" : x.elec ? (x.tag||"Elec") : x.id;
+const nameOf = id => BY[id] ? BY[id].n : "Materia "+id;
+const shortOf = x => x.sh || x.n;
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ROMAN = ["","I","II","III","IV","V","VI"];
+const MOD = {"A":"Anual","1C":"1.er cuatrimestre","2C":"2.º cuatrimestre","1C-2C":"Cuatrimestral (1C o 2C)","2C-1C":"Cuatrimestral (2C o 1C)"};
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Pantalla de inicio ---------- */
+function renderHome(){
+  $("#carreras").innerHTML = ORDER.map(k=>{
+    const c = CARRERAS[k], cs = store.carr[k];
+    const v = c.variants[(cs && c.variants[cs.v]) ? cs.v : Object.keys(c.variants)[0]];
+    const core = v.core.filter(x=>!x.pps);
+    let prog = `<span class="cm">Sin materias marcadas todavía</span>`;
+    if(cs && cs.s){
+      const a = core.filter(x=>cs.s[x.id]===2).length, r = core.filter(x=>cs.s[x.id]===1).length;
+      if(a||r) prog = `<span class="cp"><span class="prog" aria-hidden="true"><i style="width:${a/core.length*100}%;background:var(--ok)"></i><i style="width:${r/core.length*100}%;background:var(--reg)"></i></span><span class="mono">${a}/${core.length}</span></span>`;
+    }
+    const sedes = Object.keys(c.variants).length>1 ? " · Córdoba y San Francisco" : "";
+    return `<button type="button" class="cc" data-open="${k}">
+      <span class="code">${esc(c.code)}</span>
+      <span class="cn">${esc(c.name)}</span>
+      <span class="cm">${core.length} materias · ${v.levels} niveles · ${v.elec.length} electivas${sedes}</span>
+      ${prog}
+      <span class="go">Ver correlativas →</span>
+    </button>`;
+  }).join("");
+}
+
+/* ---------- Tablero ---------- */
+function tile(x){
+  const s = S(x.id), stt = status(x);
+  const cls = ["tile","t-"+stt];
+  if(canRendir(x)) cls.push("rendir");
+  const btns = x.pps
+    ? `<div class="btns one"><button type="button" class="a ${s===2?"on":""}" data-q="${x.id}" data-v="2" aria-pressed="${s===2}" title="Marcar como hecha">${s===2?"✓ Hecha":"Hecha"}</button></div>`
+    : `<div class="btns">
+      <button type="button" class="r ${s===1?"on":""}" data-q="${x.id}" data-v="1" aria-pressed="${s===1}" title="Marcar regular">R</button>
+      <button type="button" class="a ${s===2?"on":""}" data-q="${x.id}" data-v="2" aria-pressed="${s===2}" title="Marcar aprobada">A</button>
+    </div>`;
+  return `<div class="${cls.join(" ")}" id="m-${x.id}" data-tile="${x.id}">
+    <button type="button" class="body" data-sel="${x.id}" title="${esc(x.n)}" aria-label="${esc(x.n)}: ver detalle">
+      <span class="id"><span>${esc(tag(x))}</span><i class="flag"></i></span>
+      <span class="nm">${esc(shortOf(x))}</span>
+    </button>${btns}
+  </div>`;
+}
+
+function renderBoard(){
+  let out = "";
+  for(let lv=1; lv<=V.levels; lv++){
+    const ob = CORE.filter(x=>x.lv===lv), el = V.elec.filter(x=>x.lv===lv).map(x=>BY[x.id]);
+    const cnt = ob.filter(x=>!x.pps), apr = cnt.filter(x=>isApr(x.id)).length;
+    out += `<section class="col" aria-labelledby="lv${lv}">
+      <div class="col-h"><h2 id="lv${lv}"><span class="r">${ROMAN[lv]}</span>Nivel ${lv}</h2><span class="c mono">${apr}/${cnt.length}</span></div>
+      <div class="col-acts"><button type="button" class="mini" data-bulk="${lv}" data-v="2" title="Marcar todas las obligatorias del nivel como aprobadas">Aprobar nivel</button><button type="button" class="mini" data-bulk="${lv}" data-v="0" title="Volver las obligatorias del nivel a pendiente">Limpiar</button></div>
+      <div class="tiles">${ob.map(tile).join("")}</div>
+      ${store.ui.elec && el.length ? `<div class="sep">Electivas</div><div class="tiles">${el.map(tile).join("")}</div>` : ""}
+    </section>`;
+  }
+  $("#board").innerHTML = out;
+  applyFocus();
+}
+
+function applyFocus(){
+  $("#board").classList.toggle("focus", !!sel && !!BY[sel]);
+  document.querySelectorAll(".tile").forEach(t=>{
+    t.classList.remove("sel","need-y","need-n","opens","dim");
+    if(store.ui.dimLock && !sel){ const s2 = status(BY[t.dataset.tile]); if(s2==="lock"||s2==="tbd") t.classList.add("dim"); }
+  });
+  if(!sel || !BY[sel]) return;
+  const x = BY[sel];
+  const mark = (id,c)=>{ const t=document.getElementById("m-"+id); if(t) t.classList.add(c); };
+  mark(x.id,"sel");
+  regList(x).forEach(id=>mark(id, isReg(id)?"need-y":"need-n"));
+  x.a.forEach(id=>mark(id, isApr(id)?"need-y":"need-n"));
+  deps(x).forEach(y=>mark(y.id,"opens"));
+}
+// Materias que tienen a x como correlativa
+const deps = x => ALL.filter(y=>y.id!==x.id && !y.tbd && (regList(y).includes(x.id) || y.a.includes(x.id)));
+
+function renderDetail(){
+  const d = $("#detail");
+  const x = sel && BY[sel];
+  if(!x){
+    d.classList.add("idle");
+    d.innerHTML = `<div class="empty-d">Tocá el <b>nombre</b> de una materia para ver sus correlativas. Se resaltan en <b style="color:var(--ok)">verde</b> las que ya cumplís, en <b style="color:var(--bad)">rojo</b> las que te faltan y en <b style="color:var(--accent)">azul</b> las materias que habilita.</div>`;
+    return;
+  }
+  d.classList.remove("idle");
+  const s = S(x.id), stt = status(x);
+  const badge = {aprob:[x.pps?"Hecha":"Aprobada","b-aprob"],reg:["Regular","b-reg"],av:["Puedo cursar","b-av"],lock:["Bloqueada","b-lock"],tbd:[x.susp?"Suspendida":"Sin requisitos indicados","b-tbd"]}[stt];
+  const meta = [ "Nivel "+ROMAN[x.lv] ];
+  if(V.hasMod && x.m) meta.push(MOD[x.m]||x.m);
+  if(x.pps && x.h) meta.push(x.h+" horas");
+  else if(x.h) meta.push(String(x.h).replace(".",",")+" h"+(x.elec?"":"/sem"));
+  if(x.cr) meta.push(x.cr+" créditos");
+  if(x.elec) meta.push("Electiva");
+  if(x.int) meta.push("Integradora");
+  const ch = (ids,test)=>ids.map(id=>`<button type="button" class="chip ${test(id)?"y":"n"}" data-sel="${id}">${test(id)?"✓":"✗"} ${esc(tag(BY[id]||{id}))} · ${esc(BY[id]?shortOf(BY[id]):id)}</button>`).join("");
+  const opts = x.pps ? [["Pendiente",0],["Hecha",2]] : [["Pendiente",0],["Regular",1],["Aprobada",2]];
+  let h = `<div class="dh"><span class="badge ${badge[1]}">${badge[0]}</span><button type="button" class="close" id="closeD" aria-label="Cerrar detalle">✕</button></div>
+    <div><h3>${x.elec||x.pps?"":`<span class="mono" style="color:var(--muted)">${esc(x.id)}</span> `}${esc(x.n)}</h3><div class="meta">${meta.map(esc).join(" · ")}</div></div>
+    <div class="state" role="group" aria-label="Estado" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([t,v])=>`<button type="button" class="o${v}" data-q="${x.id}" data-v="${v}" data-abs="1" aria-pressed="${s===v}">${t}</button>`).join("")}</div>`;
+  const verbo = x.pps ? "Para hacerla" : "Para cursarla";
+  if(x.susp) h += `<div class="hint warn">Figura <b>suspendida</b> en el régimen vigente.</div>`;
+  else if(x.tbd) h += `<div class="hint">${x.pps ? "El régimen no indica correlativas para la Práctica Supervisada." : "Las correlativas de esta electiva están a definir por la facultad."}</div>`;
+  else if(x.r==="ALL"){
+    const miss = plan(x).filter(c=>!isReg(c.id));
+    h += `<div><div class="rl">${verbo} necesitás <b>todas</b> las materias del plan regulares (${plan(x).length-miss.length} de ${plan(x).length}).</div>`;
+    if(miss.length) h += `<div class="req">${ch(miss.slice(0,12).map(c=>c.id),isReg)}${miss.length>12?`<span class="rl" style="width:auto">y ${miss.length-12} más</span>`:""}</div>`;
+    h += `</div>`;
+    if(x.a.length) h += `<div><div class="rl">${verbo} necesitás aprobada:</div><div class="req">${ch(x.a,isApr)}</div></div>`;
+  }
+  else if(!x.r.length && !x.a.length) h += `<div class="hint">Sin correlativas: se cursa directo.</div>`;
+  else {
+    if(x.r.length) h += `<div><div class="rl">${verbo} necesitás regular:</div><div class="req">${ch(x.r,isReg)}</div></div>`;
+    if(x.a.length) h += `<div><div class="rl">${verbo} necesitás aprobada:</div><div class="req">${ch(x.a,isApr)}</div></div>`;
+  }
+  if(s===1){
+    const f = rendirFaltan(x);
+    if(!f.length) h += `<div class="hint good">Podés rendir el final: tenés todas sus correlativas aprobadas.</div>`;
+    else if(x.rendirAll) h += `<div class="hint">Para rendir el final tenés que tener aprobadas todas las materias del plan. Te faltan ${f.length}.</div>`;
+    else if(x.seminario) h += `<div class="hint">Para rendir el Seminario tenés que tener aprobadas las materias 1 a 23. Te faltan ${f.length}.</div>`;
+    else h += `<div class="hint">Para rendir el final, aprobá antes: ${f.slice(0,15).map(id=>`<b>${esc(id)}</b>`).join(", ")}${f.length>15?` y ${f.length-15} más`:""}.</div>`;
+  }
+  if(s>0 && !x.tbd && !canCursar(x)) h += `<div class="hint warn">Ojo: la marcaste sin tener todas las correlativas cargadas.</div>`;
+  const dp = deps(x);
+  if(dp.length) h += `<div><div class="rl">Es correlativa de:</div><div class="req">${dp.map(y=>`<button type="button" class="chip o" data-sel="${y.id}">${esc(tag(y))} · ${esc(shortOf(y))}</button>`).join("")}</div></div>`;
+  d.innerHTML = h;
+}
+
+function renderTop(){
+  const c = CARRERAS[cur];
+  $("#bTitle").textContent = c.name;
+  $("#bEyebrow").textContent = "UTN · Plan 2023 · " + V.label;
+  const vk = Object.keys(c.variants);
+  const seg = $("#sedeSeg");
+  seg.hidden = vk.length<2;
+  seg.innerHTML = vk.length<2 ? "" : vk.map(k=>`<button type="button" data-sede="${k}" id="sede-${k}" aria-pressed="${store.carr[cur].v===k}">${esc(c.variants[k].label)}</button>`).join("");
+
+  const core = CORE.filter(x=>!x.pps);
+  const nA = core.filter(x=>isApr(x.id)).length, nR = core.filter(x=>S(x.id)===1).length;
+  const avail = ALL.filter(x=>status(x)==="av" && (store.ui.elec || !x.elec));
+  const elA = ALL.filter(x=>x.elec && isApr(x.id));
+  const pA = nA/core.length*100, pR = nR/core.length*100;
+  let credit = "";
+  if(V.credit){ const got = elA.reduce((t,x)=>t+((V.credit.by==="cr"?x.cr:x.h)||0),0); credit = `<span class="st"><b class="mono">${got}</b>/ ${V.credit.need} ${V.credit.label}</span>`; }
+  else if(V.elec.length) credit = `<span class="st"><b class="mono">${elA.length}</b>electivas aprobadas</span>`;
+  $("#stats").innerHTML = `
+    <span class="st"><b class="mono">${Math.round(pA)}%</b>de la carrera</span>
+    <span class="prog" aria-hidden="true"><i style="width:${pA}%;background:var(--ok)"></i><i style="width:${pR}%;background:var(--reg)"></i></span>
+    <span class="st"><b class="ok mono">${nA}</b>aprobadas de ${core.length}</span>
+    <span class="st"><b class="reg mono">${nR}</b>regulares</span>
+    <span class="st"><b class="av mono">${avail.length}</b>para cursar</span>
+    ${credit}`;
+
+  const pill = x=>`<button type="button" class="pill" data-sel="${x.id}"><span class="n">${esc(tag(x))}</span>${esc(shortOf(x))}</button>`;
+  const groups = V.hasMod
+    ? [["Anuales",x=>x.m==="A"],["1.er cuatr.",x=>x.m.startsWith("1C")],["2.º cuatr.",x=>x.m.startsWith("2C")],["Otras",x=>!x.m]]
+    : [["Obligatorias",x=>!x.elec],["Electivas",x=>x.elec]];
+  let nx = `<h2>Podés cursar el próximo año:</h2>`;
+  if(!avail.length) nx += `<p>Nada por ahora. Marcá materias con R o A para ver qué se habilita.</p>`;
+  else groups.forEach(([t,f])=>{ const l = avail.filter(f); if(l.length) nx += `<span class="grp"><span class="lab">${t}</span>${l.map(pill).join("")}</span>`; });
+  $("#next").innerHTML = nx;
+}
+
+function renderNotes(){
+  let n = `<div><b>Regla:</b> para cursar necesitás <b>regulares</b> (o aprobadas) las de la lista "regular" y <b>aprobadas</b> las de la lista "aprobada". Para rendir el final, todas sus correlativas aprobadas.</div>`;
+  n += V.notes.map(t=>`<div>${t}</div>`).join("");
+  if(V.elec.some(e=>e.lvAuto)) n += `<div>El régimen no asigna nivel a las electivas: cada una aparece en el nivel siguiente al de su correlativa más alta.</div>`;
+  n += `<div>Fuente: ${esc(V.source)} Tu progreso se guarda en este navegador.</div>`;
+  $("#notes").innerHTML = n;
+}
+
+function render(){
+  if(!cur){ renderHome(); return; }
+  if(sel && !BY[sel]) sel = null;
+  renderTop(); renderBoard(); renderDetail(); renderNotes();
+}
+
+/* ---------- Navegación ---------- */
+function route(){
+  const h = (location.hash||"").replace("#","");
+  sel = null;
+  if(CARRERAS[h]){
+    load(h); save();
+    $("#homeView").hidden = true; $("#boardView").hidden = false;
+    document.title = "Correlativas " + CARRERAS[h].short;
+  } else {
+    cur = null; V = null;
+    $("#homeView").hidden = false; $("#boardView").hidden = true;
+    document.title = "Mapa de Correlativas UTN";
+  }
+  render();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Interacción ---------- */
+function toast(msg){
+  document.querySelectorAll(".toast").forEach(n=>n.remove());
+  const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+function setState(id, v){
+  const before = new Set(ALL.filter(x=>status(x)==="av").map(x=>x.id));
+  if(v===0) delete SS()[id]; else SS()[id]=v;
+  save(); render();
+  const fresh = ALL.filter(x=>status(x)==="av" && !before.has(x.id));
+  if(fresh.length) toast(fresh.length===1 ? `Se habilitó: ${fresh[0].n}` : `Se habilitaron ${fresh.length} materias`);
+}
+document.addEventListener("click", e=>{
+  const op = e.target.closest("[data-open]");
+  if(op){ location.hash = op.dataset.open; return; }
+  if(e.target.closest("#backBtn")){ location.hash = ""; route(); return; }
+  if(!cur) return;
+  const q = e.target.closest("[data-q]");
+  if(q){
+    const id = q.dataset.q; let v = +q.dataset.v;
+    if(!q.dataset.abs && S(id)===v) v = 0;   // tocar el botón activo lo desmarca
+    setState(id, v);
+    const again = document.querySelector(`[data-q="${CSS.escape(id)}"][data-v="${q.dataset.v}"]${q.dataset.abs?"[data-abs]":":not([data-abs])"}`);
+    if(again) again.focus({preventScroll:true});
+    return;
+  }
+  const s = e.target.closest("[data-sel]");
+  if(s){
+    const id = s.dataset.sel;
+    if(!BY[id]) return;
+    sel = (sel===id && s.classList.contains("body")) ? null : id;
+    if(sel && !store.ui.elec && BY[sel].elec){ store.ui.elec = true; $("#showElec").checked = true; save(); render(); }
+    else { renderBoard(); renderDetail(); }
+    const t = sel && document.getElementById("m-"+sel);
+    if(t && !s.classList.contains("body")) t.scrollIntoView({behavior: reduceMotion()?"auto":"smooth", block:"nearest", inline:"center"});
+    return;
+  }
+  if(e.target.closest("#closeD")){ sel=null; renderBoard(); renderDetail(); return; }
+  const bk = e.target.closest("[data-bulk]");
+  if(bk){
+    const lv = +bk.dataset.bulk, v = +bk.dataset.v;
+    CORE.filter(x=>x.lv===lv && !x.pps).forEach(x=>{ if(v===0) delete SS()[x.id]; else SS()[x.id]=v; });
+    save(); render(); toast(v===2?`Nivel ${lv} aprobado`:`Nivel ${lv} limpio`);
+    return;
+  }
+  const sd = e.target.closest("[data-sede]");
+  if(sd){ store.carr[cur].v = sd.dataset.sede; save(); sel=null; load(cur); render(); return; }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel){ sel=null; renderBoard(); renderDetail(); }});
+$("#showElec").checked = store.ui.elec; $("#onlyAv").checked = store.ui.dimLock;
+$("#showElec").addEventListener("change", e=>{ store.ui.elec = e.target.checked; save(); if(cur) render(); });
+$("#onlyAv").addEventListener("change", e=>{ store.ui.dimLock = e.target.checked; save(); if(cur) applyFocus(); });
+
+$("#resetBtn").addEventListener("click", ()=>{
+  const host = $("#confirmHost");
+  host.innerHTML = `<div class="confirm"><div class="box"><span>¿Borrar todo lo marcado en ${esc(CARRERAS[cur].short)}?</span>
+    <button type="button" class="btn danger" id="cYes">Borrar todo</button><button type="button" class="btn" id="cNo">Cancelar</button></div></div>`;
+  $("#cYes").onclick = ()=>{ store.carr[cur].s = {}; save(); render(); host.innerHTML=""; toast("Progreso borrado"); };
+  $("#cNo").onclick = ()=>{ host.innerHTML=""; };
+  $("#cNo").focus();
+});
+
+route();
+})();
+</script>
